@@ -16,7 +16,11 @@ const telFmt = s => { const d = telDigits(s); return [d.slice(0, 2), d.slice(2, 
 const ANDROID_PRINT = !!(window.Android && typeof window.Android.printReceipt === 'function');
 
 $('mode').textContent = ANDROID_PRINT ? 'Impression TPE (RawBT)' : 'Reçus en PDF';
-$('btn-submit').textContent = ANDROID_PRINT ? 'Valider et imprimer' : 'Valider et créer le PDF';
+const LIB_VALIDER = ANDROID_PRINT ? 'Valider et imprimer' : 'Valider et créer le PDF';
+const LIB_MODIF = ANDROID_PRINT ? 'Enregistrer la modification et imprimer' : 'Enregistrer la modification';
+$('btn-submit').textContent = LIB_VALIDER;
+/* Colis : uniquement des chiffres (nombre de colis) */
+const colisChiffres = s => String(s || '').replace(/\D/g, '').slice(0, 6);
 
 /* Stockage local (sur l'appareil) */
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) return v; } catch (e) {} return []; }
@@ -48,7 +52,7 @@ function ticketHTML(r) {
   <div class="t-c t-foot"><b>${E.slogan}</b><br>Merci de votre confiance.<br>Conservez ce reçu pour retirer vos colis.</div>`;
 }
 function current() {
-  return { num: $('f-num').value, date: $('f-date').value, nom: $('f-nom').value.trim(), dest: $('f-dest').value.trim(), tel: telFmt($('f-tel').value), colis: $('f-colis').value.trim(),
+  return { num: $('f-num').value, date: $('f-date').value, nom: $('f-nom').value.trim(), dest: $('f-dest').value.trim(), tel: telFmt($('f-tel').value), colis: colisChiffres($('f-colis').value),
     somme: parseInt($('f-somme').value.replace(/\D/g, '')) || 0 };
 }
 function render() {
@@ -149,10 +153,31 @@ $('btn-share').onclick = async () => {
 function resetForm() {
   $('f-num').value = nextNum(); $('f-date').value = toLocalInput(new Date());
   $('f-nom').value = ''; $('f-dest').value = ''; $('f-dest-sel').value = ''; $('f-dest').hidden = true; $('f-tel').value = ''; $('f-colis').value = ''; $('f-somme').value = '';
-  $('msg').hidden = true; $('done').hidden = true; render(); $('f-nom').focus();
+  $('msg').hidden = true; $('done').hidden = true; finEdition(); dernierValide = null; $('btn-edit').hidden = true; render(); $('f-nom').focus();
 }
-['f-date', 'f-nom', 'f-dest', 'f-colis'].forEach(id => $(id).addEventListener('input', render));
+/* Modification d'un reçu déjà enregistré (erreur de saisie) : même numéro, même place dans l'historique */
+let editNum = null, dernierValide = null;
+function finEdition() { editNum = null; $('edit-bar').hidden = true; $('btn-submit').textContent = LIB_VALIDER; }
+function modifier(r) {
+  if (!r) return;
+  tab('new');
+  editNum = r.num;
+  $('f-num').value = r.num; $('f-date').value = r.date || '';
+  $('f-nom').value = r.nom || ''; $('f-tel').value = r.tel || '';
+  const opt = [...$('f-dest-sel').options].find(o => o.value && o.value !== '*' && destKey(o.value) === destKey(r.dest));
+  if (opt) { $('f-dest-sel').value = opt.value; $('f-dest').value = opt.value; $('f-dest').hidden = true; }
+  else { $('f-dest-sel').value = r.dest ? '*' : ''; $('f-dest').value = r.dest || ''; $('f-dest').hidden = !r.dest; }
+  $('f-colis').value = colisChiffres(r.colis); $('f-somme').value = r.somme ? fmt(r.somme) : '';
+  $('edit-text').textContent = `Modification du reçu ${r.num}`; $('edit-bar').hidden = false;
+  $('btn-submit').textContent = LIB_MODIF; $('btn-edit').hidden = true;
+  $('msg').hidden = true; $('done').hidden = true; render();
+  window.scrollTo(0, 0); $('f-nom').focus();
+}
+$('edit-cancel').onclick = resetForm;
+$('btn-edit').onclick = () => modifier(recus.find(x => x.num === dernierValide));
+['f-date', 'f-nom', 'f-dest'].forEach(id => $(id).addEventListener('input', render));
 $('f-tel').addEventListener('input', e => { e.target.value = telFmt(e.target.value); render(); });
+$('f-colis').addEventListener('input', e => { const v = colisChiffres(e.target.value); if (e.target.value !== v) e.target.value = v; render(); });
 $('f-somme').addEventListener('input', e => { const n = e.target.value.replace(/\D/g, ''); e.target.value = n ? fmt(n) : ''; render(); });
 $('reset').onclick = resetForm;
 /* Nom du client : dès les premières lettres, les clients déjà enregistrés sont proposés
@@ -196,9 +221,21 @@ $('form').addEventListener('submit', e => {
   const missing = []; if (!r.nom) missing.push('le nom'); if (!r.dest) missing.push('la destination'); if (!r.colis) missing.push('le colis'); if (!r.somme) missing.push('la somme');
   if (missing.length) { m.className = 'msg err'; m.textContent = 'Renseignez ' + missing.join(', ').replace(/, ([^,]*)$/, ' et $1') + ' avant de valider.'; m.hidden = false; return; }
   if (!r.date) { r.date = toLocalInput(new Date()); $('f-date').value = r.date; }
-  if (recus.some(x => x.num === r.num)) { m.className = 'msg err'; m.textContent = 'Ce reçu est déjà enregistré. Appuyez sur « Nouveau ».'; m.hidden = false; return; }
+  if (editNum) {
+    const i = recus.findIndex(x => x.num === editNum);
+    if (i < 0) { m.className = 'msg err'; m.textContent = 'Ce reçu n\'existe plus dans l\'historique.'; m.hidden = false; return; }
+    r.num = editNum; r.modifie = toLocalInput(new Date());
+    recus[i] = Object.assign({}, recus[i], r); save(); renderHist();
+    if (window.TBTB_SUIVI && window.TBTB_SUIVI.renvoyer) window.TBTB_SUIVI.renvoyer(r.num);
+    finEdition(); m.hidden = true; dernierValide = r.num; $('btn-edit').hidden = false;
+    output(r); $('done-text').textContent = `Reçu ${r.num} modifié.` + (ANDROID_PRINT ? ' Ticket corrigé envoyé à l\'imprimante.' : ' Le PDF corrigé est prêt.');
+    $('done').hidden = ANDROID_PRINT;
+    if (ANDROID_PRINT) { m.className = 'msg ok'; m.textContent = $('done-text').textContent; m.hidden = false; }
+    return;
+  }
+  if (recus.some(x => x.num === r.num)) { m.className = 'msg err'; m.textContent = 'Ce reçu est déjà enregistré. Appuyez sur « Nouveau » ou « Modifier ce reçu ».'; m.hidden = false; return; }
   m.hidden = true;
-  recus.unshift(r); save(); renderHist();
+  recus.unshift(r); save(); renderHist(); dernierValide = r.num; $('btn-edit').hidden = false;
   $('done-text').textContent = output(r);
   $('done').hidden = ANDROID_PRINT;
   if (ANDROID_PRINT) { m.className = 'msg ok'; m.textContent = $('done-text').textContent; m.hidden = false; }
@@ -212,11 +249,11 @@ function renderHist() {
   $('s-total').textContent = fmt(t.reduce((s, r) => s + r.somme, 0)) + ' F';
   $('s-colis').textContent = t.reduce((s, r) => s + (parseInt(r.colis) || 0), 0);
   const liste = filtre(), actif = !!($('g-nom').value.trim() || $('g-dest').value || $('g-du').value || $('g-au').value);
-  $('h-body').innerHTML = liste.length ? liste.map(({ r, i }) => `<tr><td>${esc(r.num)}</td><td>${esc(showDate(r.date))}</td><td>${esc(r.nom)}</td><td>${esc(r.dest || '')}</td><td>${esc(r.tel || '')}</td><td>${esc(r.colis)}</td><td class="num">${fmt(r.somme)} F</td><td style="white-space:nowrap">${ANDROID_PRINT ? `<button class="mini" data-i="${i}" data-a="print">Réimprimer</button>` : `<button class="mini" data-i="${i}" data-a="print">Imprimer</button> <button class="mini" data-i="${i}" data-a="pdf">PDF</button>`} <button class="mini" data-i="${i}" data-a="del">Supprimer</button></td></tr>`).join('')
+  $('h-body').innerHTML = liste.length ? liste.map(({ r, i }) => `<tr><td>${esc(r.num)}</td><td>${esc(showDate(r.date))}</td><td>${esc(r.nom)}</td><td>${esc(r.dest || '')}</td><td>${esc(r.tel || '')}</td><td>${esc(r.colis)}</td><td class="num">${fmt(r.somme)} F</td><td style="white-space:nowrap">${ANDROID_PRINT ? `<button class="mini" data-i="${i}" data-a="print">Réimprimer</button>` : `<button class="mini" data-i="${i}" data-a="print">Imprimer</button> <button class="mini" data-i="${i}" data-a="pdf">PDF</button>`} <button class="mini" data-i="${i}" data-a="edit">Modifier</button> <button class="mini" data-i="${i}" data-a="del">Supprimer</button></td></tr>`).join('')
     : `<tr><td colspan="8" style="color:var(--muted)">${actif ? 'Aucun reçu ne correspond à cette recherche.' : 'Aucun reçu pour l\'instant. Les reçus validés apparaîtront ici.'}</td></tr>`;
   renderGroupe(liste.map(x => x.r));
 }
-/* Recherche : nom du client (une partie du nom suffit) et/ou dates du… au….
+/* Recherche : nom du client (les noms qui commencent par les lettres tapées) et/ou dates du… au….
    Les noms sont comparés sans majuscules, accents ni espaces en trop (« Diop » = « diop »). */
 const normNom = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 /* Destination : clé de comparaison. Les anciens reçus « S’enthiou Bambay » comptent avec « S’enthiou Bambaye » */
@@ -229,7 +266,7 @@ function filtre() {
   if (du && au && du > au) [du, au] = [au, du];
   return recus.map((r, i) => ({ r, i })).filter(({ r }) => {
     const j = jour(r.date);
-    return (!key || normNom(r.nom).includes(key)) && (!dest || destKey(r.dest) === dest) && (!du || j >= du) && (!au || j <= au);
+    return (!key || normNom(r.nom).startsWith(key)) && (!dest || destKey(r.dest) === dest) && (!du || j >= du) && (!au || j <= au);
   });
 }
 const totaux = items => ({ colis: items.reduce((s, r) => s + (parseInt(r.colis) || 0), 0), somme: items.reduce((s, r) => s + (Number(r.somme) || 0), 0) });
@@ -250,8 +287,6 @@ function renderGroupe(list) {
   recus.forEach(r => { const k = destKey(r.dest); if (k && !villes.has(k)) villes.set(k, r.dest); });
   sel.innerHTML = '<option value="">Toutes les destinations</option>' + [...villes.values()].map(v => `<option>${esc(v)}</option>`).join('');
   sel.value = choix;
-  const names = new Map(); recus.forEach(r => { const k = normNom(r.nom); if (k && !names.has(k)) names.set(k, r.nom); });
-  $('clients').innerHTML = [...names.values()].map(n => `<option value="${esc(n)}">`).join('');
   const g = groupe(list), s = $('g-sum'), t = totaux(list), n = list.length;
   const resume = `${n} reçu${n > 1 ? 's' : ''} · ${t.colis} colis · ${fmt(t.somme)} F CFA`;
   if (!n) { s.className = 'msg err'; s.textContent = recus.length ? 'Aucun reçu ne correspond. Changez le nom, la destination ou les dates.' : 'Aucun reçu pour l\'instant.'; }
@@ -327,6 +362,22 @@ async function printReleve(g) {
   setTimeout(() => window.print(), 50);
 }
 ['g-nom', 'g-du', 'g-au'].forEach(id => $(id).addEventListener('input', renderHist));
+/* Historique : dès la première lettre, liste des clients dont le nom commence par ces lettres (ordre alphabétique) */
+function suggHist() {
+  const box = $('g-sugg'), key = normNom($('g-nom').value);
+  if (!key) { box.hidden = true; return; }
+  const list = clientsConnus().filter(([k]) => k.startsWith(key) && k !== key).map(([, n]) => n).sort((a, b) => a.localeCompare(b, 'fr')).slice(0, 8);
+  box.innerHTML = list.map(n => `<button type="button" role="option" tabindex="-1">${esc(n)}</button>`).join('');
+  box.hidden = !list.length;
+}
+$('g-nom').addEventListener('input', suggHist);
+$('g-nom').addEventListener('focus', suggHist);
+$('g-nom').addEventListener('blur', () => setTimeout(() => { $('g-sugg').hidden = true; }, 150));
+$('g-nom').addEventListener('keydown', e => { if (e.key === 'Escape') $('g-sugg').hidden = true; });
+$('g-sugg').addEventListener('mousedown', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  e.preventDefault(); $('g-nom').value = b.textContent; $('g-sugg').hidden = true; renderHist(); $('g-nom').blur();
+});
 $('g-dest').addEventListener('change', renderHist);
 ['g-du', 'g-au'].forEach(id => $(id).addEventListener('change', renderHist));
 document.querySelectorAll('#grp .chips [data-p]').forEach(b => b.addEventListener('click', () => {
@@ -352,6 +403,7 @@ $('h-body').addEventListener('click', async e => {
   const b = e.target.closest('button[data-i]'); if (!b) return;
   const r = recus[+b.dataset.i];
   if (b.dataset.a === 'del') { confirmer(b, 'Confirmer ?', () => supprimer([r])); return; }
+  if (b.dataset.a === 'edit') { modifier(r); return; }
   if (ANDROID_PRINT) { printViaRawBT(r); return; }
   if (b.dataset.a === 'print') { printTicket(r); return; }
   makePDF(r);

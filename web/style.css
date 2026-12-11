@@ -120,3 +120,6 @@ a.btn{text-decoration:none;text-align:center}
 .sugg button{border:0;border-bottom:1px solid var(--line);background:none;color:var(--fg);font:500 16px var(--f-body);text-align:left;padding:12px;cursor:pointer;text-transform:none;letter-spacing:0}
 .sugg button:last-child{border-bottom:0}
 .sugg button:hover,.sugg button:active{background:var(--brand-soft)}
+
+/* Modification d'un reçu déjà enregistré */
+.edit-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;color:var(--warn,#b45309)}

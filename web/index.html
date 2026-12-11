@@ -30,6 +30,7 @@
   <section id="view-new" class="grid">
     <form class="panel" id="form" novalidate>
       <h2>Reçu de transport</h2>
+      <div id="edit-bar" class="msg edit-bar" hidden><span id="edit-text"></span> <button type="button" class="mini" id="edit-cancel">Annuler</button></div>
       <div class="row">
         <label>Date<input id="f-date" type="datetime-local"></label>
         <label>N° de reçu<input id="f-num" type="text" readonly></label>
@@ -40,7 +41,7 @@
         <label>Tél. du destinataire<input id="f-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="77 123 45 67"></label>
       </div>
       <div class="row">
-        <label><b class="lbl">Colis <i class="req">*</i></b><input id="f-colis" type="text" autocomplete="off" placeholder="Ex. 3 cartons"></label>
+        <label><b class="lbl">Colis <i class="req">*</i></b><input id="f-colis" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Ex. 3"></label>
         <label class="amount"><b class="lbl">Somme <i class="req">*</i></b><input id="f-somme" type="text" inputmode="numeric" placeholder="0"><span>F CFA</span></label>
       </div>
       <div class="words" id="f-words"></div>
@@ -55,6 +56,7 @@
       </div>
       <div class="actions">
         <button class="btn primary" type="submit" id="btn-submit">Valider</button>
+        <button class="btn ghost" type="button" id="btn-edit" hidden>Modifier ce reçu</button>
         <button class="btn ghost" type="button" id="reset">Nouveau</button>
       </div>
     </form>
@@ -74,7 +76,7 @@
       </div>
       <div class="panel" id="grp">
         <h2>Rechercher des reçus</h2>
-        <label>Nom du client<input id="g-nom" type="text" list="clients" autocomplete="off" placeholder="Tous les clients (choisir ou taper un nom)"></label>
+        <label class="sugg-wrap">Nom du client<input id="g-nom" type="text" autocomplete="off" placeholder="Tous les clients (taper le début du nom)" aria-autocomplete="list" aria-controls="g-sugg"><div id="g-sugg" class="sugg" role="listbox" hidden></div></label>
         <label class="g-gap">Destination<select id="g-dest"><option value="">Toutes les destinations</option></select></label>
         <div class="row">
           <label>Du<input id="g-du" type="date"></label>
@@ -87,7 +89,6 @@
           <button type="button" class="mini" data-p="month">Ce mois</button>
           <button type="button" class="mini" data-p="all">Tout effacer</button>
         </div>
-        <datalist id="clients"></datalist>
         <p class="msg" id="g-sum"></p>
         <div class="actions"><button type="button" class="btn primary" id="g-plist" disabled>Imprimer la liste affichée</button>
           <button type="button" class="btn primary" id="g-print" disabled>Imprimer le relevé du client</button>

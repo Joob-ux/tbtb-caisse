@@ -35,6 +35,11 @@
       const ok = envoyes(), l = new Set(aSupprimer());
       nums.forEach(n => { if (ok.has(n)) l.add(n); });
       set(K_DEL, JSON.stringify([...l])); setTimeout(push, 300);
+    },
+    /* Reçu modifié : on le renvoie (le suivi remplace l'ancienne version, même numéro) */
+    renvoyer(num) {
+      const ok = envoyes(); if (ok.delete(num)) set(K_OK, JSON.stringify([...ok]));
+      setTimeout(push, 300);
     }
   };
 
