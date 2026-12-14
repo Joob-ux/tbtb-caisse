@@ -1,0 +1,38 @@
+=====================================================================
+ FICHE NOUVEAU CLIENT — à remplir, puis lancer :  python creer-client.py
+ Remplir après les « : ». Les lignes qui commencent par # sont ignorées.
+ Mettre aussi le logo du client dans ce dossier, nommé  logo.jpg  (ou logo.png).
+=====================================================================
+
+# Identifiant court : minuscules, sans espace ni accent (ex. sotrac). Sert aux adresses et aux dossiers.
+Identifiant :           nienio
+
+# En-tête du ticket
+Sigle :           N.N.T
+Nom complet :           Nie Nio Transport
+Gérant :           MATAR
+Téléphones :           Tel. 78 792 14 14 - 77 197 93 93
+Lignes :           Touba - Tamba - Kidira
+Info :                Chargement tous les jours
+Adresse :           Touba
+Slogan :              Votre partenaire de confiance !
+
+# Numéros de reçu : PREFIXE-000001 (lettres seulement, ex. STF)
+Préfixe des reçus :           NNT
+
+# Couleur principale (code couleur, ex. #1f3fae pour le bleu de TBTB)
+Couleur :           #0b7a3a
+
+# Suivi à distance
+Email du gérant (suivi) :           md4980990@gmail.com
+# À laisser vide la première fois. Si Render donne une autre adresse que celle prévue, la mettre ici et relancer.
+Adresse du suivi :
+
+# Destinations : UNE PAR LIGNE, dans l'ordre voulu, entre les deux lignes ci-dessous.
+--- DESTINATIONS ---
+Tamba
+Kothary
+Balla
+Goudiry
+Kidira
+--- FIN ---
