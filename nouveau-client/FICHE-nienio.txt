@@ -21,7 +21,7 @@ Slogan :              Votre partenaire de confiance !
 Préfixe des reçus :           NNT
 
 # Couleur principale (code couleur, ex. #1f3fae pour le bleu de TBTB)
-Couleur :           #0b7a3a
+Couleur :           #c8102e
 
 # Suivi à distance
 Email du gérant (suivi) :           md4980990@gmail.com

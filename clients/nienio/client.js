@@ -14,5 +14,5 @@
   prefixe: "NNT",
   destinations: ["Tamba", "Kothary", "Balla", "Goudiry", "Kidira"],
   suiviUrl: "https://nienio-suivi-g2vd.onrender.com",
-  couleur: "#0b7a3a"
+  couleur: "#c8102e"
 };
