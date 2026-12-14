@@ -10,7 +10,7 @@ Identifiant :           nienio
 # En-tête du ticket
 Sigle :           N.N.T
 Nom complet :           Nie Nio Transport
-Gérant :           MATAR
+Gérant :           ALASSANE
 Téléphones :           Tel. 78 792 14 14 - 77 197 93 93
 Lignes :           Touba - Tamba - Kidira
 Info :                Chargement tous les jours
