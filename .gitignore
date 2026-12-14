@@ -1,1 +1,4 @@
 .vercel
+dist
+nouveau-client/logo.*
+nouveau-client/REGLAGES-*.txt

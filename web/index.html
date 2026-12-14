@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Caisse T.B.T.L</title>
+<title>Caisse</title>
 <meta name="theme-color" content="#1f3fae">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -15,9 +15,9 @@
 <div class="wrap">
   <header>
     <div class="brand">
-      <img class="logo" src="assets/logo-ticket.jpg" alt="Logo Touba Bakhdaté Transport Logistique" width="56" height="56">
+      <img class="logo" id="c-logo" src="assets/logo-ticket.jpg" alt="" width="56" height="56">
       <div>
-        <h1>Touba Bakhdaté Transport Logistique</h1>
+        <h1 id="c-nom"></h1>
         <p>Caisse — reçus de transport · <span class="mode" id="mode"></span></p>
       </div>
     </div>
@@ -37,7 +37,7 @@
       </div>
       <label class="sugg-wrap"><b class="lbl">Nom du client <i class="req">*</i></b><input id="f-nom" type="text" autocomplete="off" placeholder="Ex. Moussa Ndiaye" aria-autocomplete="list" aria-controls="nom-sugg"><div id="nom-sugg" class="sugg" role="listbox" hidden></div></label>
       <div class="row">
-        <label><b class="lbl">Destination <i class="req">*</i></b><select id="f-dest-sel"><option value="">— Choisir —</option><option>Bakel</option><option>Hounare</option><option>S’enthiou Bambaye</option><option>Kanel</option><option>Orkadiere</option><option>Bondji</option><option>Thianiaf</option><option>Bokiladji</option><option>Dounde</option><option>Dialloube</option><option>Diamogel</option><option>Aore</option><option>Séme</option><option>Gasambiry</option><option>Bosiabe</option><option>Ndendory</option><option>Ouressogui</option><option>Ranirou</option><option value="*">Autre (écrire)…</option></select><input id="f-dest" type="text" autocomplete="off" placeholder="Écrire la destination" hidden></label>
+        <label><b class="lbl">Destination <i class="req">*</i></b><select id="f-dest-sel"><option value="">— Choisir —</option><option value="*">Autre (écrire)…</option></select><input id="f-dest" type="text" autocomplete="off" placeholder="Écrire la destination" hidden></label>
         <label>Tél. du destinataire<input id="f-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="77 123 45 67"></label>
       </div>
       <div class="row">
@@ -111,6 +111,7 @@
   </section>
 </div>
 <div id="print-area" aria-hidden="true"></div>
+<script src="client.js"></script>
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="ticket-pdf.js"></script>
 <script src="ticket-escpos.js"></script>

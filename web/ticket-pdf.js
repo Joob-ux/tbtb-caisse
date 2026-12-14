@@ -1,15 +1,8 @@
-/* T.B.T.L — génération du ticket 58 mm en PDF (navigateur et Node) */
+/* Génération du ticket 58 mm en PDF (navigateur et Node) */
 (function (root) {
-  const ENTREPRISE = {
-    sigle: 'T.B.T.L',
-    nom: 'Touba Bakhdaté Transport Logistique',
-    gerant: 'DJILY THIANE',
-    tel: 'Tel. 78 161 18 18 - 78 161 17 17',
-    lignes: 'Dakar - Touba - Ourossogui - Bakel',
-    info: 'Chargement tous les jours',
-    adresse: 'Rond-point Pompier, immeuble 4C',
-    slogan: 'Votre partenaire de confiance !'
-  };
+  /* Infos de l'entreprise : elles viennent de client.js (réglages du client) */
+  if (!root.CLIENT && typeof require === 'function') require('./client.js');
+  const ENTREPRISE = root.CLIENT.entreprise;
 
   const pad = n => String(n).padStart(2, '0');
   const fmt = n => String(Math.floor(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');

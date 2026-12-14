@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "",
+  "buildCommand": "node build.js",
   "installCommand": "",
-  "outputDirectory": "web"
+  "outputDirectory": "dist"
 }

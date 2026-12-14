@@ -1,15 +1,16 @@
-/* Suivi à distance : envoie les reçus de cette caisse au serveur de suivi (tbtb-suivi sur Render), en temps réel.
+/* Suivi à distance : envoie les reçus de cette caisse au serveur de suivi (adresse dans client.js), en temps réel.
    Aucun mot de passe sur la caisse : au premier lancement, la caisse crée sa propre clé secrète et demande
    l'autorisation ; le gérant touche « Autoriser » une seule fois sur sa page de suivi.
    Ensuite chaque reçu part quelques secondes après sa validation (s'il n'y a pas internet, il attend et
    part dès que la connexion revient). Les caisses déjà connectées avec email + mot de passe continuent de marcher. */
 (function () {
+  if (!window.CLIENT.suiviUrl) return;   // ce client n'a pas le suivi à distance
   const K_RECUS = 'tbtb_recus_v1', K_JETON = 'tbtb_suivi_jeton', K_OK = 'tbtb_suivi_envoyes', K_APP = 'tbtb_appareil',
     K_DEL = 'tbtb_suivi_supprimes', K_CLE = 'tbtb_caisse_cle', K_STATUT = 'tbtb_caisse_statut', K_ACTIF = 'tbtb_suivi_actif';
   const $ = id => document.getElementById(id);
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
-  const SUIVI_URL = get('tbtb_suivi_url') || 'https://tbtb-suivi-g2vd.onrender.com';   // tbtb_suivi_url : seulement pour les essais
+  const SUIVI_URL = get('tbtb_suivi_url') || window.CLIENT.suiviUrl;   // tbtb_suivi_url : seulement pour les essais
 
   /* Identifiant et clé secrète de cet appareil (créés une seule fois, gardés sur l'appareil) */
   const alea = n => { const b = new Uint8Array(n); crypto.getRandomValues(b); return Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); };

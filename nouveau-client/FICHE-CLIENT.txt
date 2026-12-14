@@ -1,0 +1,34 @@
+=====================================================================
+ FICHE NOUVEAU CLIENT — à remplir, puis lancer :  python creer-client.py
+ Remplir après les « : ». Les lignes qui commencent par # sont ignorées.
+ Mettre aussi le logo du client dans ce dossier, nommé  logo.jpg  (ou logo.png).
+=====================================================================
+
+# Identifiant court : minuscules, sans espace ni accent (ex. sotrac). Sert aux adresses et aux dossiers.
+Identifiant :
+
+# En-tête du ticket
+Sigle :
+Nom complet :
+Gérant :
+Téléphones :
+Lignes :
+Info :                Chargement tous les jours
+Adresse :
+Slogan :              Votre partenaire de confiance !
+
+# Numéros de reçu : PREFIXE-000001 (lettres seulement, ex. STF)
+Préfixe des reçus :
+
+# Couleur principale (code couleur, ex. #1f3fae pour le bleu de TBTB)
+Couleur :             #1f3fae
+
+# Suivi à distance
+Email du gérant (suivi) :
+# À laisser vide la première fois. Si Render donne une autre adresse que celle prévue, la mettre ici et relancer.
+Adresse du suivi :
+
+# Destinations : UNE PAR LIGNE, dans l'ordre voulu, entre les deux lignes ci-dessous.
+--- DESTINATIONS ---
+
+--- FIN ---

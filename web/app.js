@@ -1,9 +1,10 @@
-/* Caisse T.B.T.L — logique de l'application
+/* Caisse — logique de l'application
    Mode téléphone : le reçu est généré en PDF (partage / téléchargement).
    Mode TPE : l'appli Android expose window.Android.printReceipt → RawBT imprime le ticket. */
 const $ = id => document.getElementById(id);
 const { fmt, showDate, lettres, ticketPDF } = window.TBTB;
-const KEY = 'tbtb_recus_v1';
+const CLIENT = window.CLIENT;
+const KEY = 'tbtb_recus_v1';   // clés de stockage gardées telles quelles : chaque client a sa propre adresse, donc son propre stockage
 const pad = n => String(n).padStart(2, '0');
 const toLocalInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -11,6 +12,23 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 /* Téléphone sénégalais : 9 chiffres, +221 facultatif → « 77 123 45 67 » */
 const telDigits = s => { let d = String(s).replace(/\D/g, ''); if (d.startsWith('221') && d.length > 9) d = d.slice(3); return d.slice(0, 9); };
 const telFmt = s => { const d = telDigits(s); return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(' '); };
+
+/* Interface aux couleurs du client (titre, logo, destinations, suivi) */
+(function appliquerClient() {
+  const E = CLIENT.entreprise;
+  document.title = 'Caisse ' + E.sigle;
+  $('c-nom').textContent = E.nom;
+  $('c-logo').alt = 'Logo ' + E.nom;
+  const sel = $('f-dest-sel'), autre = sel.querySelector('option[value="*"]');
+  (CLIENT.destinations || []).forEach(v => { const o = document.createElement('option'); o.textContent = v; sel.insertBefore(o, autre); });
+  if (!CLIENT.suiviUrl) $('sync').hidden = true;
+  if (CLIENT.couleur) {
+    document.querySelector('meta[name="theme-color"]').content = CLIENT.couleur;
+    const st = document.createElement('style');   // couleur en mode clair ; le mode sombre garde ses couleurs
+    st.textContent = `@media not (prefers-color-scheme:dark){:root:not([data-theme="dark"]){--brand:${CLIENT.couleur}}}:root[data-theme="light"]{--brand:${CLIENT.couleur}}`;
+    document.head.appendChild(st);
+  }
+})();
 
 /* Détection du pont Android (RawBT via WebView) */
 const ANDROID_PRINT = !!(window.Android && typeof window.Android.printReceipt === 'function');
@@ -30,7 +48,7 @@ const K_MAX = 'tbtb_dernier_num';
 const maxNum = () => recus.reduce((m, r) => Math.max(m, parseInt(String(r.num).split('-')[1]) || 0), 0);
 const maxGarde = () => { try { return parseInt(localStorage.getItem(K_MAX)) || 0; } catch (e) { return 0; } };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(recus)); localStorage.setItem(K_MAX, String(Math.max(maxGarde(), maxNum()))); } catch (e) {} }
-function nextNum() { return 'TBTL-' + String(Math.max(maxNum(), maxGarde()) + 1).padStart(6, '0'); }
+function nextNum() { return CLIENT.prefixe + '-' + String(Math.max(maxNum(), maxGarde()) + 1).padStart(6, '0'); }
 
 /* Aperçu écran */
 const truck = `<svg viewBox="0 0 64 36" aria-hidden="true"><rect x="1" y="4" width="38" height="22" fill="#111"/><path d="M41 10h12l9 9v7H41z" fill="#111"/><rect x="45" y="13" width="7" height="6" fill="#fff"/><circle cx="12" cy="29" r="5" fill="#111" stroke="#fff" stroke-width="2"/><circle cx="51" cy="29" r="5" fill="#111" stroke="#fff" stroke-width="2"/></svg>`;

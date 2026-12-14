@@ -14,12 +14,57 @@ L'appli détecte seule où elle tourne : sur le Sunmi, le bouton devient « Vali
 
 ```
 web/        Application (HTML/JS) : installable sur téléphone, fonctionne hors ligne
-  ticket-pdf.js   Mise en page du ticket + infos de l'entreprise (à modifier ici)
+  client.js       Réglages du client (infos, destinations, préfixe…) : à modifier ici
+  ticket-pdf.js   Mise en page du ticket
   app.js          Formulaire, historique, PDF / impression
+clients/    Réglages des autres clients (un dossier chacun, modèle : _modele)
+build.js    Prépare dist/ pour un client (utilisé par Vercel)
 android/    Projet Android Studio pour le Sunmi V2s (embarque le dossier web/)
 ```
 
-Les infos de l'entreprise (téléphones, adresse, lignes…) sont dans `web/ticket-pdf.js`, objet `ENTREPRISE`.
+Tout ce qui est propre à une entreprise (nom, gérant, téléphones, adresse, **destinations**, préfixe des reçus, suivi, couleur)
+est dans **`web/client.js`**. C'est le fichier de T.B.T.L, le client par défaut.
+
+## Ajouter un nouveau client (même appli, autres destinations)
+
+Un seul code pour tous les clients : une correction faite une fois profite à tout le monde.
+
+### Méthode rapide (recommandée)
+
+1. Remplir `nouveau-client/FICHE-CLIENT.txt` et poser le logo du client à côté (`logo.jpg` ou `logo.png`).
+2. Lancer `python creer-client.py` dans le dossier `nouveau-client`.
+3. Suivre `nouveau-client/REGLAGES-<id>.txt` (mise en ligne sur Vercel et Render).
+
+Le script crée la caisse et le suivi du client (logo, icônes, destinations, service Render avec sa propre base).
+Il ne modifie aucun fichier de T.B.T.L. Le détail ci-dessous est ce qu'il fait à la main.
+
+### Méthode manuelle
+
+1. Copier le dossier `clients/_modele` en `clients/<nom>` (ex. `clients/sotrac`, en minuscules, sans espace).
+2. Remplir `clients/<nom>/client.js` : infos du ticket, liste des destinations, préfixe des reçus.
+3. Mettre dans `clients/<nom>/` le logo `assets/logo-ticket.jpg` et les icônes `icons/icon-192.png`, `icons/icon-512.png`
+   (même chemins que dans `web/`). Sans ces fichiers, ce sont ceux de T.B.T.L qui sont utilisés.
+4. Adapter `clients/<nom>/manifest.webmanifest` (nom de l'appli sur le téléphone).
+5. Essai en local : `CLIENT=<nom> node build.js`, puis ouvrir le dossier `dist/`.
+6. Mise en ligne : sur Vercel, **nouveau projet** depuis le même dépôt GitHub, avec la variable d'environnement
+   `CLIENT=<nom>`. Chaque client a ainsi sa propre adresse, son icône et ses reçus séparés.
+   (Le projet T.B.T.L n'a pas besoin de cette variable.)
+
+Suivi à distance pour le nouveau client : nouveau service Render (Web Service) depuis le dépôt `tbtb-suivi`,
+mêmes réglages que celui de T.B.T.L, sauf ces variables :
+
+| Variable | Valeur |
+|---|---|
+| `DB_NAME` | `<nom>_db` : base **séparée**, celle de T.B.T.L (`tbtb_db`) n'est jamais touchée |
+| `ALLOWED_ORIGINS` | adresse Vercel de la caisse du client |
+| `ADMIN_EMAIL` | email du gérant du client |
+| `CLIENT` | `<nom>` : logo et icône pris dans `tbtb-suivi/clients/<nom>/` (`logo.jpg`, `icon.png`) |
+| `ENTREPRISE_NOM`, `ENTREPRISE_SIGLE` | nom affiché sur la page de suivi |
+
+Puis mettre l'adresse de ce serveur dans `suiviUrl` du `client.js` du client.
+Le service T.B.T.L n'a besoin d'aucune de ces nouvelles variables : sans elles, tout reste comme avant.
+
+APK Sunmi : le projet Android embarque `web/`, donc pour l'instant seulement T.B.T.L.
 
 ## 1. Installer sur le téléphone (version PDF)
 
