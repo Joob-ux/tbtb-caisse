@@ -12,7 +12,8 @@
     lignes: 'Dakar - Touba - Ourossogui - Bakel',
     info: 'Chargement tous les jours',
     adresse: 'Rond-point Pompier, immeuble 4C',
-    slogan: 'Votre partenaire de confiance !'
+    slogan: 'Votre partenaire de confiance !',
+    telEnBas: true                    // téléphones en dernière ligne de l'en-tête du ticket
   },
 
   /* Numéros de reçu : PREFIXE-000001, PREFIXE-000002… */
