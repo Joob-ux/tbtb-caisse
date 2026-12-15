@@ -75,10 +75,8 @@
     center(ENTREPRISE.sigle, 18, 'bold');
     center(ENTREPRISE.nom, 7.5);
     center(ENTREPRISE.gerant, 10, 'bold');
-    center(ENTREPRISE.tel, 7);
-    center(ENTREPRISE.lignes, 7);
-    center(ENTREPRISE.info, 7);
-    center(ENTREPRISE.adresse, 7);
+    const EN = ENTREPRISE;
+    (EN.telEnBas ? [EN.lignes, EN.info, EN.adresse, EN.tel] : [EN.tel, EN.lignes, EN.info, EN.adresse]).forEach(v => center(v, 7));
     dash();
     center('REÇU DE TRANSPORT', 11, 'bold');
     y += 1;

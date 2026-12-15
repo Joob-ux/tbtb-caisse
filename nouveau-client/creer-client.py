@@ -91,6 +91,7 @@ def main():
          'tel': champ(c, 'Téléphones'), 'lignes': champ(c, 'Lignes'), 'info': champ(c, 'Info', False),
          'adresse': champ(c, 'Adresse'), 'slogan': champ(c, 'Slogan', False)}
     if not E['tel'].lower().startswith('tel'): E['tel'] = 'Tel. ' + E['tel']
+    tel_en_bas = champ(c, 'Téléphones en bas', False).lower() in ('oui', 'o', 'yes', '1')
 
     adresse_caisse = f'https://{ident}-caisse.vercel.app'
     adresse_suivi = champ(c, 'Adresse du suivi', False).rstrip('/') or f'https://{ident}-suivi.onrender.com'
@@ -110,7 +111,7 @@ def main():
     lignes: {j(E['lignes'])},
     info: {j(E['info'])},
     adresse: {j(E['adresse'])},
-    slogan: {j(E['slogan'])}
+    slogan: {j(E['slogan'])}{',' + chr(10) + '    telEnBas: true' if tel_en_bas else ''}
   }},
   prefixe: {j(prefixe)},
   destinations: {j(destinations)},
@@ -127,8 +128,11 @@ def main():
 
     logo = next((ICI / n for n in ('logo.jpg', 'logo.jpeg', 'logo.png') if (ICI / n).exists()), None)
     im = images(logo, E['sigle'], couleur)
+    # Logo du ticket : logo-ticket.png à côté de la fiche (version claire, mieux à l'impression), sinon le logo
+    lt = ICI / 'logo-ticket.png'
+    im_ticket = images(lt, E['sigle'], couleur) if lt.exists() else im
     from PIL import Image
-    im.save(dc / 'assets' / 'logo-ticket.jpg', quality=85)
+    im_ticket.save(dc / 'assets' / 'logo-ticket.jpg', quality=85)
     im.save(dc / 'icons' / 'icon-512.png')
     im.resize((192, 192), Image.LANCZOS).save(dc / 'icons' / 'icon-192.png')
 

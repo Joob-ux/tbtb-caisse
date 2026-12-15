@@ -4,12 +4,13 @@
   entreprise: {
     sigle: "N.N.T",
     nom: "Nie Nio Transport",
-    gerant: "ALASSANE",
+    gerant: "ASSANE",
     tel: "Tel. 78 792 14 14 - 77 197 93 93",
     lignes: "Touba - Tamba - Kidira",
     info: "Chargement tous les jours",
-    adresse: "Touba",
-    slogan: "Votre partenaire de confiance !"
+    adresse: "Touba Mbal",
+    slogan: "Votre partenaire de confiance !",
+    telEnBas: true
   },
   prefixe: "NNT",
   destinations: ["Tamba", "Kothary", "Balla", "Goudiry", "Kidira"],

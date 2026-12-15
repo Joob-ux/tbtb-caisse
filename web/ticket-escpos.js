@@ -99,10 +99,8 @@
     t.center(E.sigle, 26, 800, DISP, 1.05, 0.12);
     t.center(E.nom, 10, 400, MONO, 1.4, 0.02);
     t.gap(2); t.center(E.gerant, 16, 800, DISP, 1.15, 0.08);
-    t.center(E.tel, 10, 400, MONO, 1.4, 0.02);
-    t.center(E.lignes, 10, 400, MONO, 1.4, 0.02);
-    t.center(E.info, 10, 400, MONO, 1.4, 0.02);
-    t.center(E.adresse, 10, 400, MONO, 1.4, 0.02);
+    (E.telEnBas ? [E.lignes, E.info, E.adresse, E.tel] : [E.tel, E.lignes, E.info, E.adresse])
+      .forEach(v => t.center(v, 10, 400, MONO, 1.4, 0.02));
     t.hr();
     t.center(title, 17, 800, DISP, 1.25, 0.1);
 

@@ -52,13 +52,15 @@ function nextNum() { return CLIENT.prefixe + '-' + String(Math.max(maxNum(), max
 
 /* Aperçu écran */
 const truck = `<svg viewBox="0 0 64 36" aria-hidden="true"><rect x="1" y="4" width="38" height="22" fill="#111"/><path d="M41 10h12l9 9v7H41z" fill="#111"/><rect x="45" y="13" width="7" height="6" fill="#fff"/><circle cx="12" cy="29" r="5" fill="#111" stroke="#fff" stroke-width="2"/><circle cx="51" cy="29" r="5" fill="#111" stroke="#fff" stroke-width="2"/></svg>`;
+/* Lignes de l'en-tête sous le nom du gérant. telEnBas (réglage du client) : les téléphones passent en dernier. */
+const enteteLignes = E => E.telEnBas ? [E.lignes, E.info, E.adresse, E.tel] : [E.tel, E.lignes, E.info, E.adresse];
 /* Ligne facultative : rien n'est affiché quand la valeur est vide */
 const opt = (label, v) => v ? `<div class="t-line"><span>${label}</span><b>${esc(v)}</b></div>` : '';
 function ticketHTML(r) {
   const E = window.TBTB.ENTREPRISE, s = Number(r.somme) || 0;
   return `<div class="t-c"><div class="t-logo">${window.TBTB_LOGO ? `<img class="t-img" src="${window.TBTB_LOGO}" alt="">` : truck}</div><div class="t-name">${E.sigle}</div>
     <div class="t-sub">${E.nom}</div><div class="t-djily">${E.gerant}</div>
-    <div class="t-sub">${E.tel}</div><div class="t-sub">${E.lignes}</div><div class="t-sub">${E.info}</div><div class="t-sub">${E.adresse}</div></div>
+    ${enteteLignes(E).map(v => `<div class="t-sub">${v}</div>`).join('')}</div>
   <hr class="t-hr"><div class="t-c t-title">Reçu de transport</div>
   <div class="t-line"><span>N°</span><b>${esc(r.num)}</b></div>
   ${opt('Date', showDate(r.date))}<hr class="t-hr">
@@ -92,10 +94,7 @@ function ticketText(r) {
   t += '        ' + E.sigle + '\n';
   t += E.nom + '\n';
   t += E.gerant + '\n';
-  t += E.tel + '\n';
-  t += E.lignes + '\n';
-  t += E.info + '\n';
-  t += E.adresse + '\n';
+  enteteLignes(E).forEach(v => { t += v + '\n'; });
   t += L + '\n';
   t += '     Reçu de transport\n';
   t += L + '\n';
@@ -358,7 +357,7 @@ function releveText(g) {
 function releveHTML(g) {
   const E = window.TBTB.ENTREPRISE;
   return `<div class="t-c"><div class="t-logo">${window.TBTB_LOGO ? `<img class="t-img" src="${window.TBTB_LOGO}" alt="">` : truck}</div><div class="t-name">${E.sigle}</div>
-    <div class="t-sub">${E.nom}</div><div class="t-djily">${E.gerant}</div><div class="t-sub">${E.tel}</div><div class="t-sub">${E.lignes}</div><div class="t-sub">${E.adresse}</div></div>
+    <div class="t-sub">${E.nom}</div><div class="t-djily">${E.gerant}</div>${(E.telEnBas ? [E.lignes, E.adresse, E.tel] : [E.tel, E.lignes, E.adresse]).map(v => `<div class="t-sub">${v}</div>`).join('')}</div>
   <hr class="t-hr"><div class="t-c t-title">${esc(g.titre || 'Relevé client')}</div>
   ${(g.entete || [['Nom', g.nom]]).map(([a, b]) => `<div class="t-line"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}<div class="t-line"><span>Période</span><b>${esc(g.periode)}</b></div>
   <div class="t-line"><span>Reçus</span><b>${g.items.length}</b></div><hr class="t-hr">

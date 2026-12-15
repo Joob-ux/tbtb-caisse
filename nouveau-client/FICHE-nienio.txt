@@ -10,12 +10,14 @@ Identifiant :           nienio
 # En-tête du ticket
 Sigle :           N.N.T
 Nom complet :           Nie Nio Transport
-Gérant :           ALASSANE
+Gérant :           ASSANE
 Téléphones :           Tel. 78 792 14 14 - 77 197 93 93
 Lignes :           Touba - Tamba - Kidira
 Info :                Chargement tous les jours
-Adresse :           Touba
+Adresse :           Touba Mbal
 Slogan :              Votre partenaire de confiance !
+# « oui » pour mettre les téléphones en dernière ligne de l'en-tête (sinon juste sous le gérant)
+Téléphones en bas :    oui
 
 # Numéros de reçu : PREFIXE-000001 (lettres seulement, ex. STF)
 Préfixe des reçus :           NNT

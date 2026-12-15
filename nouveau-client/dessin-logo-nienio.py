@@ -1,17 +1,22 @@
 import sys, math
 from PIL import Image, ImageDraw, ImageFont
 out = sys.argv[1]
+CLAIR = len(sys.argv) > 2 and sys.argv[2] == 'clair'   # version claire (fond blanc) pour le ticket imprimé
 S = 1024; c = S // 2
 ROUGE, ROUGE_F, JAUNE, JAUNE_F, BLANC, NOIR = '#c8102e', '#7a0a1c', '#ffcc00', '#e0a800', 'white', '#1b1b1b'
 def F(size, italic=False):
     try: return ImageFont.truetype('arialbi.ttf' if italic else 'arialbd.ttf', size)
     except OSError: return ImageFont.load_default()
 im = Image.new('RGBA', (S, S), (255, 255, 255, 0)); d = ImageDraw.Draw(im)
-d.ellipse((6, 6, S-6, S-6), fill=JAUNE)
-d.ellipse((38, 38, S-38, S-38), fill=ROUGE)
-d.ellipse((62, 62, S-62, S-62), outline=JAUNE, width=5)
+if CLAIR:
+    d.ellipse((6, 6, S-6, S-6), fill=BLANC, outline=ROUGE, width=26)
+    d.ellipse((50, 50, S-50, S-50), outline=JAUNE_F, width=6)
+else:
+    d.ellipse((6, 6, S-6, S-6), fill=JAUNE)
+    d.ellipse((38, 38, S-38, S-38), fill=ROUGE)
+    d.ellipse((62, 62, S-62, S-62), outline=JAUNE, width=5)
 # Sigle
-d.text((c, 175), 'NNT', font=F(190, True), fill=JAUNE, anchor='mm', stroke_width=8, stroke_fill=ROUGE_F)
+d.text((c, 175), 'NNT', font=F(190, True), fill=ROUGE if CLAIR else JAUNE, anchor='mm', stroke_width=8, stroke_fill=ROUGE_F)
 
 # --- Gros camion (semi-remorque, vue de côté, cabine à droite) ---
 yb = 478                      # haut des roues / bas du châssis
@@ -39,24 +44,24 @@ for wx in (262, 368, 772):
     d.ellipse((wx-50, yb-50, wx+50, yb+50), fill=NOIR, outline=ROUGE_F, width=4)
     d.ellipse((wx-22, yb-22, wx+22, yb+22), fill='#bdbdbd')
 # route
-d.rectangle((140, yb+56, S-140, yb+64), fill=JAUNE)
+d.rectangle((140, yb+56, S-140, yb+64), fill=ROUGE_F if CLAIR else JAUNE)
 
 # --- Enclume et marteau ---
 ay = 585
 anvil = [(330, ay), (650, ay), (650, ay+20), (720, ay+20), (690, ay+45), (610, ay+50), (585, ay+70), (585, ay+95),
          (630, ay+115), (630, ay+135), (390, ay+135), (390, ay+115), (435, ay+95), (435, ay+70), (410, ay+50), (330, ay+45), (300, ay+20)]
-d.polygon(anvil, fill=JAUNE, outline=ROUGE_F)
+d.polygon(anvil, fill=JAUNE, outline=ROUGE_F, width=8 if CLAIR else 1)
 # marteau incliné posé sur l'enclume
 def rot(pts, ang, ox, oy):
     a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
     return [(ox + x*ca - y*sa, oy + x*sa + y*ca) for x, y in pts]
 manche = rot([(0, -11), (230, -11), (230, 11), (0, 11)], 18, 545, ay-34)
 tete = rot([(-30, -55), (30, -55), (30, 55), (-30, 55)], 18, 545, ay-34)
-d.polygon(manche, fill=BLANC, outline=ROUGE_F)
+d.polygon(manche, fill=BLANC, outline=ROUGE_F, width=4 if CLAIR else 1)
 d.polygon(tete, fill='#3a3a3a', outline=JAUNE)
 
 # --- Nom ---
-d.rounded_rectangle((110, 765, S-110, 855), 26, fill=BLANC)
-d.text((c, 810), 'NIE NIO TRANSPORT', font=F(68), fill=ROUGE, anchor='mm')
-d.text((c, 893), 'Touba - Tamba - Kidira', font=F(42), fill=JAUNE, anchor='mm')
+d.rounded_rectangle((110, 765, S-110, 855), 26, fill=BLANC, outline=ROUGE_F if CLAIR else None, width=6)
+d.text((c, 810), 'NIE NIO TRANSPORT', font=F(68), fill=ROUGE_F if CLAIR else ROUGE, anchor='mm')
+d.text((c, 893), 'Touba - Tamba - Kidira', font=F(42), fill=ROUGE_F if CLAIR else JAUNE, anchor='mm')
 im.save(out)

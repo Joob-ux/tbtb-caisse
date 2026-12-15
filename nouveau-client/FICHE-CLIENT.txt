@@ -16,6 +16,8 @@ Lignes :
 Info :                Chargement tous les jours
 Adresse :
 Slogan :              Votre partenaire de confiance !
+# « oui » pour mettre les téléphones en dernière ligne de l'en-tête (sinon juste sous le gérant)
+Téléphones en bas :    
 
 # Numéros de reçu : PREFIXE-000001 (lettres seulement, ex. STF)
 Préfixe des reçus :
