@@ -14,6 +14,6 @@
   },
   prefixe: "DHT",
   destinations: ["Tamba", "Missira", "Djialakoto", "Mako", "Tinkato", "Kédougou", "Kouguel"],
-  suiviUrl: "https://horiantal-suivi.onrender.com",
+  suiviUrl: "https://horiantal-suivi-g2vd.onrender.com",
   couleur: "#0b6e4f"
 };
