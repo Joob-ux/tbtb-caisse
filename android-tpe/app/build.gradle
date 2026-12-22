@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+/* Une même appli TPE pour chaque client de la caisse (tbtb-caisse) :
+   les réglages du client sont dans clients/<id>/apk.properties (choisi par -Pclient=<id>). */
+def client = project.findProperty('client') ?: 'horiantal'
+def p = new Properties()
+file("../../clients/${client}/apk.properties").withInputStream { p.load(new InputStreamReader(it, 'UTF-8')) }
+
+android {
+    namespace 'sn.xelkoom.caisse'
+    compileSdk 34
+    defaultConfig {
+        applicationId p.applicationId
+        minSdk 21
+        targetSdk 34
+        versionCode p.versionCode as int
+        versionName p.versionName
+        buildConfigField "String", "CAISSE_URL", "\"${p.caisseUrl}\""
+        buildConfigField "String", "COULEUR", "\"${p.couleur}\""
+        resValue "string", "app_name", p.nom
+    }
+    buildFeatures { buildConfig true; aidl true }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.debug }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    sourceSets { main { res.srcDirs += "../../clients/${client}/apk-res" } }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.12.0'   // FileProvider (export des ventes)
+}

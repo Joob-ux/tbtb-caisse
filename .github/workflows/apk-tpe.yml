@@ -1,0 +1,30 @@
+# Compile l'appli Android du TPE pour un client (dossier android-tpe/, réglages clients/<id>/apk.properties).
+# Résultat : un fichier APK téléchargeable dans l'onglet Actions (rien n'est publié ailleurs).
+name: APK TPE client
+on:
+  push:
+    paths: ['android-tpe/**', 'clients/*/apk.properties', 'clients/*/apk-res/**', '.github/workflows/apk-tpe.yml']
+  workflow_dispatch:
+    inputs:
+      client: { description: 'Identifiant du client', required: true, default: 'horiantal' }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      CLIENT: ${{ github.event.inputs.client || 'horiantal' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Compiler l'APK
+        working-directory: android-tpe
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          gradle --no-daemon assembleRelease -Pclient="$CLIENT"
+      - name: Renommer
+        run: cp android-tpe/app/build/outputs/apk/release/app-release.apk "Caisse-$CLIENT.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'Caisse-${{ env.CLIENT }}', path: 'Caisse-${{ env.CLIENT }}.apk' }
