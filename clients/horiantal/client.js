@@ -1,18 +1,18 @@
-/* Réglages du client H.T — fabriqué par nouveau-client/creer-client.py à partir de la fiche.
+/* Réglages du client D.H.T — fabriqué par nouveau-client/creer-client.py à partir de la fiche.
    Pour changer quelque chose : modifier la fiche et relancer le script (ou modifier ici directement). */
 (typeof window !== 'undefined' ? window : globalThis).CLIENT = {
   entreprise: {
-    sigle: "H.T",
-    nom: "Horiantal Transport",
+    sigle: "D.H.T",
+    nom: "Diouf Horiantal Transport",
     gerant: "DIOUF",
-    tel: "Tel. À COMPLÉTER",
+    tel: "Tel. 77 777 15 53",
     lignes: "Tamba - Kédougou",
     info: "Chargement tous les jours",
-    adresse: "Tambacounda",
+    adresse: "Marché Mali, à côté de la banque BHS",
     slogan: "Votre partenaire de confiance !",
     telEnBas: true
   },
-  prefixe: "HT",
+  prefixe: "DHT",
   destinations: ["Tamba", "Missira", "Djialakoto", "Mako", "Tinkato", "Kédougou", "Kouguel"],
   suiviUrl: "https://horiantal-suivi.onrender.com",
   couleur: "#0b6e4f"

@@ -1,7 +1,7 @@
 {
-  "name": "Caisse H.T",
-  "short_name": "H.T",
-  "description": "Reçus de transport - Horiantal Transport",
+  "name": "Caisse D.H.T",
+  "short_name": "D.H.T",
+  "description": "Reçus de transport - Diouf Horiantal Transport",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",

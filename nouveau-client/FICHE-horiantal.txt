@@ -1,14 +1,14 @@
 Identifiant :           horiantal
-Sigle :           H.T
-Nom complet :           Horiantal Transport
+Sigle :           D.H.T
+Nom complet :           Diouf Horiantal Transport
 Gérant :           DIOUF
-Téléphones :           Tel. À COMPLÉTER
+Téléphones :           Tel. 77 777 15 53
 Lignes :           Tamba - Kédougou
 Info :                Chargement tous les jours
-Adresse :           Tambacounda
+Adresse :           Marché Mali, à côté de la banque BHS
 Slogan :              Votre partenaire de confiance !
 Téléphones en bas :    oui
-Préfixe des reçus :           HT
+Préfixe des reçus :           DHT
 Couleur :           #0b6e4f
 Email du gérant (suivi) :           md4980990@gmail.com
 Adresse du suivi :
