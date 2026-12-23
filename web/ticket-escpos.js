@@ -156,21 +156,30 @@
     });
   }
 
+  /* TPE Q3P (service d'impression intégré 4.1) : printRawData imprime les octets tels quels, comme des
+     points (48 octets par ligne). Les commandes ESC/POS y décalent l'image et superposent les lignes :
+     on envoie donc l'image seule. Le Q3Pro (service 5.x), RawBT et le Bluetooth gardent l'ESC/POS. */
+  function pointsBruts() {
+    if (!/\bQ3P\b/.test(navigator.userAgent)) return false;
+    try { return window.Android.printerInfo() === 'Imprimante intégrée'; } catch (e) { return false; }
+  }
+
   /* Canvas → ESC/POS raster, par bandes de 128 lignes (évite de saturer le tampon). */
   function canvasToEscPos(cv) {
     const w = cv.width, h = cv.height, bpr = w >> 3;
     const d = cv.getContext('2d').getImageData(0, 0, w, h).data;
-    const bytes = [0x1B, 0x40, 0x1B, 0x61, 0x00];
+    const brut = pointsBruts();
+    const bytes = brut ? [] : [0x1B, 0x40, 0x1B, 0x61, 0x00];
     for (let y0 = 0; y0 < h; y0 += 128) {
       const bh = Math.min(128, h - y0);
-      bytes.push(0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, bh & 255, bh >> 8);
+      if (!brut) bytes.push(0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, bh & 255, bh >> 8);
       for (let y = y0; y < y0 + bh; y++) for (let xb = 0; xb < bpr; xb++) {
         let b = 0;
         for (let k = 0; k < 8; k++) { const i = (y * w + xb * 8 + k) * 4; if (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114 < 150) b |= 0x80 >> k; }
         bytes.push(b);
       }
     }
-    bytes.push(0x1B, 0x64, 0x04);  // avance de 4 lignes pour détacher le ticket
+    if (!brut) bytes.push(0x1B, 0x64, 0x04);  // avance de 4 lignes pour détacher le ticket (en brut, l'appli avance déjà le papier)
     let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.slice(i, i + 0x8000));
     return btoa(bin);
   }
