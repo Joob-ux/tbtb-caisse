@@ -1,3 +1,6 @@
+/* Somme facultative pour certains clients (réglage sommeFacultative dans client.js) */
+const SOMME_FACULTATIVE = !!(window.CLIENT && window.CLIENT.sommeFacultative);
+if (SOMME_FACULTATIVE) { const q = document.querySelector('label.amount .req'); if (q) q.remove(); }
 /* Caisse — logique de l'application
    Mode téléphone : le reçu est généré en PDF (partage / téléchargement).
    Mode TPE : l'appli Android expose window.Android.printReceipt → RawBT imprime le ticket. */
@@ -234,8 +237,8 @@ $('f-dest-sel').addEventListener('change', e => {
 });
 $('form').addEventListener('submit', e => {
   e.preventDefault(); const r = current(), m = $('msg');
-  /* Obligatoires : nom, destination, colis et somme ; le reste est facultatif. Une date vide prend l'heure actuelle */
-  const missing = []; if (!r.nom) missing.push('le nom'); if (!r.dest) missing.push('la destination'); if (!r.colis) missing.push('le colis'); if (!r.somme) missing.push('la somme');
+  /* Obligatoires : nom, destination, colis et somme (sauf si client.js met sommeFacultative: true) ; le reste est facultatif. Une date vide prend l'heure actuelle */
+  const missing = []; if (!r.nom) missing.push('le nom'); if (!r.dest) missing.push('la destination'); if (!r.colis) missing.push('le colis'); if (!r.somme && !SOMME_FACULTATIVE) missing.push('la somme');
   if (missing.length) { m.className = 'msg err'; m.textContent = 'Renseignez ' + missing.join(', ').replace(/, ([^,]*)$/, ' et $1') + ' avant de valider.'; m.hidden = false; return; }
   if (!r.date) { r.date = toLocalInput(new Date()); $('f-date').value = r.date; }
   if (editNum) {

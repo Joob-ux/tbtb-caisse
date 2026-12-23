@@ -13,7 +13,8 @@
     telEnBas: true
   },
   prefixe: "DHT",
-  destinations: ["Tamba", "Missira", "Djialakoto", "Mako", "Tinkato", "Kédougou", "Kouguel"],
+  destinations: ["Tambacounda", "Missirah", "Dialacoto", "Mako", "Tinkoto", "Kédougou", "Koungheul"],
+  sommeFacultative: true,
   suiviUrl: "https://horiantal-suivi-g2vd.onrender.com",
   couleur: "#0b6e4f"
 };
