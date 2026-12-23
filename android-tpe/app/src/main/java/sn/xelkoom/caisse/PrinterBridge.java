@@ -101,6 +101,7 @@ public class PrinterBridge {
                 String err = etatIpos(p.getPrinterStatus());
                 if (err != null) { message("Impression impossible : " + err); return err; }
                 byte[] bytes = Base64.decode(data.substring(7), Base64.DEFAULT);
+                if (serviceBrut()) bytes = enPointsBruts(bytes);   // Q3P (service 4.x) : points seuls, sans commandes
                 p.printerInit(retour);
                 p.printRawData(bytes, retour);
                 p.printerPerformPrint(160, retour);
@@ -127,10 +128,63 @@ public class PrinterBridge {
         return "ok";
     }
 
+    /** Le service intégré 4.x (TPE Q3P) imprime les octets reçus comme des points (48 octets = 1 ligne de
+        384 points) : les commandes ESC/POS y décalent l'image. Le service 5.x (Q3Pro) comprend l'ESC/POS. */
+    private Boolean brut;
+    private boolean serviceBrut() {
+        if (brut != null) return brut;
+        boolean b = false;
+        try {
+            String v = activity.getPackageManager().getPackageInfo("com.iposprinter.iposprinterservice", 0).versionName;
+            if (v != null && v.trim().length() > 0 && Character.isDigit(v.trim().charAt(0))) b = Integer.parseInt(v.trim().split("\\D")[0]) < 5;
+        } catch (Exception ignored) { }
+        String m = (Build.MODEL == null ? "" : Build.MODEL).toUpperCase();
+        if (m.contains("Q3P") && !m.contains("PRO")) b = true;
+        brut = b;
+        return b;
+    }
+
+    /** Image raster ESC/POS (ESC @, ESC a n, GS v 0 …, ESC d n) → lignes de points brutes de 48 octets. */
+    static byte[] enPointsBruts(byte[] in) {
+        if (in.length < 2 || in[0] != 0x1B || in[1] != 0x40) return in;   // déjà en points bruts
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        int i = 0, n = in.length;
+        while (i < n) {
+            int b = in[i] & 255;
+            if (b == 0x1B && i + 1 < n && in[i + 1] == 0x40) { i += 2; continue; }
+            if (b == 0x1B && i + 2 < n && (in[i + 1] == 0x61 || in[i + 1] == 0x64)) { i += 3; continue; }
+            if (b == 0x1D && i + 7 < n && in[i + 1] == 0x76 && in[i + 2] == 0x30) {
+                int bpr = (in[i + 4] & 255) | ((in[i + 5] & 255) << 8), h = (in[i + 6] & 255) | ((in[i + 7] & 255) << 8);
+                i += 8;
+                for (int y = 0; y < h && i + bpr <= n; y++, i += bpr) {
+                    byte[] ligne = new byte[48];
+                    System.arraycopy(in, i, ligne, 0, Math.min(48, bpr));
+                    o.write(ligne, 0, 48);
+                }
+                continue;
+            }
+            i++;
+        }
+        return o.toByteArray();
+    }
+
+    /** Pour le dépannage : modèle et version du service d'impression. */
+    @JavascriptInterface
+    public String infoTPE() {
+        String v = "?";
+        try { v = activity.getPackageManager().getPackageInfo("com.iposprinter.iposprinterservice", 0).versionName; } catch (Exception ignored) { }
+        return Build.MODEL + " / service " + v + (serviceBrut() ? " / points bruts" : " / ESC-POS");
+    }
+
     /** Ancienne page (texte seul) : le texte est imprimé tel quel, en ESC/POS, par le même chemin que printRaw. */
     @JavascriptInterface
     public String printReceipt(final String texte) {
         if (texte == null) return "format invalide";
+        final IPosPrinterService p = ipos;
+        if (p != null && serviceBrut()) {
+            try { p.printerInit(retour); p.printText(texte, retour); p.printerPerformPrint(160, retour); return "ok"; }
+            catch (Exception e) { return "erreur"; }
+        }
         try {
             java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
             o.write(new byte[]{0x1B, 0x40});                                  // initialisation
