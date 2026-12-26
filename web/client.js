@@ -24,7 +24,7 @@
     'Dialloube', 'Diamogel', 'Aore', 'Séme', 'Gasambiry', 'Bosiabe', 'Ndendory', 'Ouressogui', 'Ranirou'],
 
   /* Serveur de suivi à distance. Laisser '' si le client n'a pas le suivi : la partie « Suivi à distance » est alors cachée. */
-  suiviUrl: 'https://tbtb-suivi-g2vd.onrender.com',
+  suiviUrl: 'https://gestpro-h8kg.onrender.com/suivi/tbtb',
 
   /* Couleur principale (barre du téléphone) */
   couleur: '#1f3fae'

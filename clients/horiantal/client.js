@@ -15,6 +15,6 @@
   prefixe: "DHT",
   destinations: ["Tambacounda", "Missirah", "Dialacoto", "Mako", "Tenkoto", "Kédougou", "Koungheul"],
   sommeFacultative: true,
-  suiviUrl: "https://horiantal-suivi-g2vd.onrender.com",
+  suiviUrl: "https://gestpro-h8kg.onrender.com/suivi/horiantal",
   couleur: "#0b6e4f"
 };
