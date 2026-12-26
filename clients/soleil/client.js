@@ -18,6 +18,6 @@
   destinationFixe: "Bamako",
   colisLignes: true,
   telMali: true,
-  suiviUrl: "https://soleil-suivi-g2vd.onrender.com",
+  suiviUrl: "https://soleil-suivi.vercel.app",
   couleur: "#12357a"
 };
