@@ -1,5 +1,7 @@
 /* Somme facultative pour certains clients (réglage sommeFacultative dans client.js) */
 const SOMME_FACULTATIVE = !!(window.CLIENT && window.CLIENT.sommeFacultative);
+/* colisLignes (réglage du client) : plusieurs lignes de colis (nature + nombre) avec un bouton « Ajouter un colis » */
+const COLIS_LIGNES = !!(window.CLIENT && window.CLIENT.colisLignes);
 if (SOMME_FACULTATIVE) { const q = document.querySelector('label.amount .req'); if (q) q.remove(); }
 /* Caisse — logique de l'application
    Mode téléphone : le reçu est généré en PDF (partage / téléchargement).
@@ -13,8 +15,14 @@ const toLocalInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.g
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* Téléphone sénégalais : 9 chiffres, +221 facultatif → « 77 123 45 67 » */
-const telDigits = s => { let d = String(s).replace(/\D/g, ''); if (d.startsWith('221') && d.length > 9) d = d.slice(3); return d.slice(0, 9); };
-const telFmt = s => { const d = telDigits(s); return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(' '); };
+/* telMali (réglage du client) : destinataires au Mali, 8 chiffres, +223 facultatif → « 79 95 31 28 » */
+const TEL_MALI = !!(window.CLIENT && window.CLIENT.telMali);
+const telDigits = s => { let d = String(s).replace(/\D/g, '');
+  if (TEL_MALI) { if (d.startsWith('223') && d.length > 8) d = d.slice(3); return d.slice(0, 8); }
+  if (d.startsWith('221') && d.length > 9) d = d.slice(3); return d.slice(0, 9); };
+const telFmt = s => { const d = telDigits(s);
+  if (TEL_MALI) return (d.match(/.{1,2}/g) || []).join(' ');
+  return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(' '); };
 
 /* Interface aux couleurs du client (titre, logo, destinations, suivi) */
 (function appliquerClient() {
@@ -43,6 +51,48 @@ $('btn-submit').textContent = LIB_VALIDER;
 /* Colis : uniquement des chiffres (nombre de colis) */
 const colisChiffres = s => String(s || '').replace(/\D/g, '').slice(0, 6);
 
+/* Lignes de colis (clients avec colisLignes) : le reçu garde colis = total en texte (« 5 (2 Valise, 3 Carton) »),
+   lu tel quel par l'historique, les totaux et le suivi, et colisListe = [{ nb, nature }] pour le ticket. */
+function colisLigneHTML(l) {
+  return `<div class="cl-ligne"><input class="cl-nature" type="text" autocomplete="off" maxlength="24" placeholder="Nature (ex. Valise)" value="${esc((l && l.nature) || '')}">`
+    + `<input class="cl-nb" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Nb" value="${esc((l && l.nb) || '')}">`
+    + `<button type="button" class="mini cl-suppr" aria-label="Retirer ce colis">✕</button></div>`;
+}
+function colisPoser(liste) {
+  if (!COLIS_LIGNES) return;
+  $('cl-lignes').innerHTML = (liste && liste.length ? liste : [null]).map(colisLigneHTML).join('');
+}
+function colisLire() {
+  const liste = [...document.querySelectorAll('#cl-lignes .cl-ligne')].map(d => {
+    const nature = d.querySelector('.cl-nature').value.trim(), n = parseInt(colisChiffres(d.querySelector('.cl-nb').value)) || 0;
+    return { nb: n || (nature ? 1 : 0), nature };
+  }).filter(l => l.nb);
+  const total = liste.reduce((s, l) => s + l.nb, 0);
+  const detail = liste.some(l => l.nature) ? ' (' + liste.map(l => l.nb + ' ' + (l.nature || 'colis')).join(', ') + ')' : '';
+  return { liste, colis: total ? String(total) + detail : '' };
+}
+if (TEL_MALI) $('f-tel').placeholder = '79 12 34 56';
+if (COLIS_LIGNES) {
+  const lab = $('f-colis').closest('label'); lab.hidden = true;
+  const box = document.createElement('div'); box.className = 'cl-box';
+  box.innerHTML = '<b class="lbl cl-titre">Colis <i class="req">*</i></b><div id="cl-lignes"></div>'
+    + '<div class="cl-pied"><button type="button" class="mini" id="cl-ajout">+ Ajouter un colis</button><span id="cl-total"></span></div>';
+  lab.parentNode.parentNode.insertBefore(box, lab.parentNode);
+  colisPoser();
+  box.addEventListener('input', e => {
+    if (e.target.classList.contains('cl-nb')) { const v = colisChiffres(e.target.value).slice(0, 4); if (e.target.value !== v) e.target.value = v; }
+    render();
+  });
+  box.addEventListener('click', e => {
+    if (e.target.id === 'cl-ajout') { $('cl-lignes').insertAdjacentHTML('beforeend', colisLigneHTML()); const ls = $('cl-lignes').querySelectorAll('.cl-nature'); ls[ls.length - 1].focus(); render(); }
+    else if (e.target.classList.contains('cl-suppr')) {
+      const d = e.target.closest('.cl-ligne');
+      if ($('cl-lignes').children.length > 1) d.remove(); else d.querySelectorAll('input').forEach(i => { i.value = ''; });
+      render();
+    }
+  });
+}
+
 /* Stockage local (sur l'appareil) */
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) return v; } catch (e) {} return []; }
 let recus = load();
@@ -57,6 +107,8 @@ function nextNum() { return CLIENT.prefixe + '-' + String(Math.max(maxNum(), max
 const truck = `<svg viewBox="0 0 64 36" aria-hidden="true"><rect x="1" y="4" width="38" height="22" fill="#111"/><path d="M41 10h12l9 9v7H41z" fill="#111"/><rect x="45" y="13" width="7" height="6" fill="#fff"/><circle cx="12" cy="29" r="5" fill="#111" stroke="#fff" stroke-width="2"/><circle cx="51" cy="29" r="5" fill="#111" stroke="#fff" stroke-width="2"/></svg>`;
 /* Lignes de l'en-tête sous le nom du gérant. telEnBas (réglage du client) : les téléphones passent en dernier. */
 const enteteLignes = E => E.telEnBas ? [E.lignes, E.info, E.adresse, E.tel] : [E.tel, E.lignes, E.info, E.adresse];
+/* Détail des colis à imprimer ligne par ligne (seulement si une nature est donnée) */
+const colisDetail = r => (Array.isArray(r.colisListe) && r.colisListe.some(l => l.nature)) ? r.colisListe : null;
 /* Ligne facultative : rien n'est affiché quand la valeur est vide */
 const opt = (label, v) => v ? `<div class="t-line"><span>${label}</span><b>${esc(v)}</b></div>` : '';
 function ticketHTML(r) {
@@ -69,17 +121,21 @@ function ticketHTML(r) {
   ${opt('Date', showDate(r.date))}<hr class="t-hr">
   <div class="t-line"><span>Nom</span><b>${esc(r.nom || '—')}</b></div>
   ${opt('Destination', r.dest)}${opt('Tél. dest.', r.tel)}
-  <div class="t-line t-colis"><span>Colis</span><b>${esc(r.colis || '—')}</b></div>
+  ${colisDetail(r) ? colisDetail(r).map(l => `<div class="t-line"><span>${esc(l.nature || 'Colis')}</span><b>${l.nb}</b></div>`).join('') + `<div class="t-line t-colis"><span>Total colis</span><b>${colisDetail(r).reduce((s, l) => s + l.nb, 0)}</b></div>`
+    : `<div class="t-line t-colis"><span>Colis</span><b>${esc(r.colis || '—')}</b></div>`}
   ${s ? `<hr class="t-hr"><div class="t-line t-total"><span>Somme</span><b>${fmt(s)} F CFA</b></div>
   <div class="t-words">Arrêté à la somme de ${lettres(s)} francs CFA.</div>` : ''}
   <div class="t-c t-foot"><b>${E.slogan}</b><br>Merci de votre confiance.<br>Conservez ce reçu pour retirer vos colis.</div>`;
 }
 function current() {
-  return { num: $('f-num').value, date: $('f-date').value, nom: $('f-nom').value.trim(), dest: $('f-dest').value.trim(), tel: telFmt($('f-tel').value), colis: colisChiffres($('f-colis').value),
+  const r = { num: $('f-num').value, date: $('f-date').value, nom: $('f-nom').value.trim(), dest: $('f-dest').value.trim(), tel: telFmt($('f-tel').value), colis: colisChiffres($('f-colis').value),
     somme: parseInt($('f-somme').value.replace(/\D/g, '')) || 0 };
+  if (COLIS_LIGNES) { const c = colisLire(); r.colis = c.colis; r.colisListe = c.liste; }
+  return r;
 }
 function render() {
   const r = current(); $('ticket').innerHTML = ticketHTML(r);
+  if (COLIS_LIGNES) { const n = parseInt(r.colis) || 0; $('cl-total').textContent = n ? `Total : ${n} colis` : ''; }
   $('f-words').textContent = r.somme ? lettres(r.somme) + ' francs CFA' : '';
 }
 
@@ -108,7 +164,8 @@ function ticketText(r) {
   t += line('Nom', r.nom);
   t += optLine('Destination', r.dest);
   t += optLine('Tél. dest.', r.tel);
-  t += 'COLIS : ' + String(r.colis || '—').toUpperCase() + '\n';
+  if (colisDetail(r)) { colisDetail(r).forEach(l => { t += line(String(l.nature || 'Colis').slice(0, 24), l.nb); }); t += line('TOTAL COLIS', colisDetail(r).reduce((s, l) => s + l.nb, 0)); }
+  else t += 'COLIS : ' + String(r.colis || '—').toUpperCase() + '\n';
   if (s) { t += L + '\n' + line('Somme', fmt(s) + ' F CFA') + '\nArrêté à la somme de ' + lettres(s) + ' francs CFA.\n'; }
   t += L + '\n';
   t += '   ' + E.slogan + '\n';
@@ -172,7 +229,7 @@ $('btn-share').onclick = async () => {
 /* Formulaire */
 function resetForm() {
   $('f-num').value = nextNum(); $('f-date').value = toLocalInput(new Date());
-  $('f-nom').value = ''; $('f-dest').value = ''; $('f-dest-sel').value = ''; $('f-dest').hidden = true; $('f-tel').value = ''; $('f-colis').value = ''; $('f-somme').value = '';
+  $('f-nom').value = ''; $('f-dest').value = ''; $('f-dest-sel').value = ''; $('f-dest').hidden = true; $('f-tel').value = ''; $('f-colis').value = ''; $('f-somme').value = ''; colisPoser();
   $('msg').hidden = true; $('done').hidden = true; finEdition(); dernierValide = null; $('btn-edit').hidden = true; render(); $('f-nom').focus();
 }
 /* Modification d'un reçu déjà enregistré (erreur de saisie) : même numéro, même place dans l'historique */
@@ -188,6 +245,7 @@ function modifier(r) {
   if (opt) { $('f-dest-sel').value = opt.value; $('f-dest').value = opt.value; $('f-dest').hidden = true; }
   else { $('f-dest-sel').value = r.dest ? '*' : ''; $('f-dest').value = r.dest || ''; $('f-dest').hidden = !r.dest; }
   $('f-colis').value = colisChiffres(r.colis); $('f-somme').value = r.somme ? fmt(r.somme) : '';
+  colisPoser(Array.isArray(r.colisListe) && r.colisListe.length ? r.colisListe : [{ nb: parseInt(r.colis) || '', nature: '' }]);
   $('edit-text').textContent = `Modification du reçu ${r.num}`; $('edit-bar').hidden = false;
   $('btn-submit').textContent = LIB_MODIF; $('btn-edit').hidden = true;
   $('msg').hidden = true; $('done').hidden = true; render();
@@ -226,7 +284,7 @@ $('f-nom').addEventListener('keydown', e => { if (e.key === 'Escape') $('nom-sug
 $('nom-sugg').addEventListener('mousedown', e => {
   const b = e.target.closest('button'); if (!b) return;
   e.preventDefault(); $('f-nom').value = b.textContent; $('nom-sugg').hidden = true; render();
-  ($('f-dest-sel').value ? $('f-colis') : $('f-dest-sel')).focus();
+  ($('f-dest-sel').value ? (COLIS_LIGNES ? document.querySelector('#cl-lignes .cl-nature') : $('f-colis')) : $('f-dest-sel')).focus();
 });
 /* Destination : choix dans la liste, ou « Autre » pour l'écrire */
 $('f-dest-sel').addEventListener('change', e => {

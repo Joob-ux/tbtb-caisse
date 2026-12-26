@@ -123,3 +123,13 @@ a.btn{text-decoration:none;text-align:center}
 
 /* Modification d'un reçu déjà enregistré */
 .edit-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;color:var(--warn,#b45309)}
+
+/* Lignes de colis (clients avec colisLignes) */
+.cl-box{display:flex;flex-direction:column;gap:6px}
+.cl-titre{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cl-ligne{display:grid;grid-template-columns:1fr 72px auto;gap:8px;align-items:center}
+.cl-ligne .cl-nb{font-size:18px;font-weight:600;text-align:center}
+.cl-suppr{padding:8px 10px}
+.cl-pied{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cl-pied .mini{padding:8px 12px;font-size:13px}
+#cl-total{font-weight:600;color:var(--brand)}
