@@ -18,6 +18,6 @@
   sommeFacultative: true,
   colisLignes: true,
   telMali: true,
-  suiviUrl: "https://soleil-suivi.onrender.com",
+  suiviUrl: "https://soleil-suivi-g2vd.onrender.com",
   couleur: "#12357a"
 };
