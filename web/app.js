@@ -15,13 +15,14 @@ const toLocalInput = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.g
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* Téléphone sénégalais : 9 chiffres, +221 facultatif → « 77 123 45 67 » */
-/* telMali (réglage du client) : destinataires au Mali, 8 chiffres, +223 facultatif → « 79 95 31 28 » */
+/* telMali (réglage du client) : numéros maliens (8 chiffres, +223 facultatif → « 79 95 31 28 »)
+   et sénégalais (9 chiffres, +221 facultatif → « 77 123 45 67 ») acceptés tous les deux */
 const TEL_MALI = !!(window.CLIENT && window.CLIENT.telMali);
 const telDigits = s => { let d = String(s).replace(/\D/g, '');
-  if (TEL_MALI) { if (d.startsWith('223') && d.length > 8) d = d.slice(3); return d.slice(0, 8); }
+  if (TEL_MALI) { if (d.startsWith('223') && d.length > 9) d = d.slice(3); else if (d.startsWith('221') && d.length > 9) d = d.slice(3); return d.slice(0, 9); }
   if (d.startsWith('221') && d.length > 9) d = d.slice(3); return d.slice(0, 9); };
 const telFmt = s => { const d = telDigits(s);
-  if (TEL_MALI) return (d.match(/.{1,2}/g) || []).join(' ');
+  if (TEL_MALI && d.length < 9) return (d.match(/.{1,2}/g) || []).join(' ');
   return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(' '); };
 
 /* Interface aux couleurs du client (titre, logo, destinations, suivi) */
@@ -71,7 +72,7 @@ function colisLire() {
   const detail = liste.some(l => l.nature) ? ' (' + liste.map(l => l.nb + ' ' + (l.nature || 'colis')).join(', ') + ')' : '';
   return { liste, colis: total ? String(total) + detail : '' };
 }
-if (TEL_MALI) $('f-tel').placeholder = '79 12 34 56';
+if (TEL_MALI) $('f-tel').placeholder = '79 12 34 56 ou 77 123 45 67';
 if (COLIS_LIGNES) {
   const lab = $('f-colis').closest('label'); lab.hidden = true;
   const box = document.createElement('div'); box.className = 'cl-box';
