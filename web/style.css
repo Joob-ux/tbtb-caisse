@@ -127,7 +127,9 @@ a.btn{text-decoration:none;text-align:center}
 /* Lignes de colis (clients avec colisLignes) */
 .cl-box{display:flex;flex-direction:column;gap:6px}
 .cl-titre{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.cl-ligne{display:grid;grid-template-columns:1fr 72px auto;gap:8px;align-items:center}
+.cl-ligne{display:grid;grid-template-columns:1fr 56px 96px auto;gap:6px;align-items:center}
+.cl-ligne .cl-prix{font-weight:600;text-align:right}
+.cl-ligne input{min-width:0}
 .cl-ligne .cl-nb{font-size:18px;font-weight:600;text-align:center}
 .cl-suppr{padding:8px 10px}
 .cl-pied{display:flex;justify-content:space-between;align-items:center;gap:8px}

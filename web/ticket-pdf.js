@@ -86,8 +86,8 @@
     pair('Nom', r.nom, 9);
     if (r.dest) pair('Destination', r.dest, 9);
     if (r.tel) pair('Tél. dest.', r.tel, 9);
-    const det = Array.isArray(r.colisListe) && r.colisListe.some(l => l.nature) ? r.colisListe : null;
-    if (det) { det.forEach(l => pair(String(l.nature || 'Colis').slice(0, 18), String(l.nb), 9)); y += 0.8; pair('Total colis', String(det.reduce((s, l) => s + l.nb, 0)), 11, 'bold'); }
+    const det = Array.isArray(r.colisListe) && r.colisListe.some(l => l.nature || l.somme) ? r.colisListe : null;
+    if (det) { det.forEach(l => l.somme ? pair(String(l.nature || 'Colis').slice(0, 12) + ' x' + l.nb, fmt(l.somme) + ' F', 9) : pair(String(l.nature || 'Colis').slice(0, 18), String(l.nb), 9)); y += 0.8; pair('Total colis', String(det.reduce((s, l) => s + l.nb, 0)), 11, 'bold'); }
     else { y += 0.8; pair('Colis', r.colis, 11, 'bold'); }   // colis plus gros, comme la somme
     if (r.somme) { dash(); pair('Somme', fmt(r.somme) + ' F CFA', 11, 'bold'); }
     if (r.somme) { y += 0.8; font(7, 'italic'); doc.splitTextToSize('Arrêté à la somme de ' + lettres(r.somme) + ' francs CFA.', CW).forEach(l => { if (draw) doc.text(l, M, y + lh(7) * 0.75); y += lh(7); }); }

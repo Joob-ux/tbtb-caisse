@@ -57,6 +57,7 @@ const colisChiffres = s => String(s || '').replace(/\D/g, '').slice(0, 6);
 function colisLigneHTML(l) {
   return `<div class="cl-ligne"><input class="cl-nature" type="text" autocomplete="off" maxlength="24" placeholder="Nature (ex. Valise)" value="${esc((l && l.nature) || '')}">`
     + `<input class="cl-nb" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Nb" value="${esc((l && l.nb) || '')}">`
+    + `<input class="cl-prix" type="text" inputmode="numeric" autocomplete="off" placeholder="Somme F" value="${l && l.somme ? fmt(l.somme) : ''}">`
     + `<button type="button" class="mini cl-suppr" aria-label="Retirer ce colis">✕</button></div>`;
 }
 function colisPoser(liste) {
@@ -66,11 +67,14 @@ function colisPoser(liste) {
 function colisLire() {
   const liste = [...document.querySelectorAll('#cl-lignes .cl-ligne')].map(d => {
     const nature = d.querySelector('.cl-nature').value.trim(), n = parseInt(colisChiffres(d.querySelector('.cl-nb').value)) || 0;
-    return { nb: n || (nature ? 1 : 0), nature };
+    const somme = parseInt(d.querySelector('.cl-prix').value.replace(/\D/g, '')) || 0;
+    const l = { nb: n || (nature || somme ? 1 : 0), nature };
+    if (somme) l.somme = somme;   // somme de la ligne (facultative) : la somme du reçu devient le total des lignes
+    return l;
   }).filter(l => l.nb);
   const total = liste.reduce((s, l) => s + l.nb, 0);
   const detail = liste.some(l => l.nature) ? ' (' + liste.map(l => l.nb + ' ' + (l.nature || 'colis')).join(', ') + ')' : '';
-  return { liste, colis: total ? String(total) + detail : '' };
+  return { liste, colis: total ? String(total) + detail : '', somme: liste.reduce((s, l) => s + (l.somme || 0), 0) };
 }
 if (TEL_MALI) $('f-tel').placeholder = '79 12 34 56 ou 77 123 45 67';
 if (COLIS_LIGNES) {
@@ -82,6 +86,7 @@ if (COLIS_LIGNES) {
   colisPoser();
   box.addEventListener('input', e => {
     if (e.target.classList.contains('cl-nb')) { const v = colisChiffres(e.target.value).slice(0, 4); if (e.target.value !== v) e.target.value = v; }
+    if (e.target.classList.contains('cl-prix')) { const n = e.target.value.replace(/\D/g, '').slice(0, 9); e.target.value = n ? fmt(n) : ''; }
     render();
   });
   box.addEventListener('click', e => {
@@ -109,7 +114,9 @@ const truck = `<svg viewBox="0 0 64 36" aria-hidden="true"><rect x="1" y="4" wid
 /* Lignes de l'en-tête sous le nom du gérant. telEnBas (réglage du client) : les téléphones passent en dernier. */
 const enteteLignes = E => E.telEnBas ? [E.lignes, E.info, E.adresse, E.tel] : [E.tel, E.lignes, E.info, E.adresse];
 /* Détail des colis à imprimer ligne par ligne (seulement si une nature est donnée) */
-const colisDetail = r => (Array.isArray(r.colisListe) && r.colisListe.some(l => l.nature)) ? r.colisListe : null;
+const colisDetail = r => (Array.isArray(r.colisListe) && r.colisListe.some(l => l.nature || l.somme)) ? r.colisListe : null;
+/* Une ligne de colis sur le ticket : « Valise x2 » + somme si la ligne en a une, sinon « Valise » + nombre */
+const colisLigneTicket = l => l.somme ? [String(l.nature || 'Colis').slice(0, 16) + ' x' + l.nb, fmt(l.somme) + ' F'] : [String(l.nature || 'Colis').slice(0, 18), String(l.nb)];
 /* Ligne facultative : rien n'est affiché quand la valeur est vide */
 const opt = (label, v) => v ? `<div class="t-line"><span>${label}</span><b>${esc(v)}</b></div>` : '';
 function ticketHTML(r) {
@@ -122,7 +129,7 @@ function ticketHTML(r) {
   ${opt('Date', showDate(r.date))}<hr class="t-hr">
   <div class="t-line"><span>Nom</span><b>${esc(r.nom || '—')}</b></div>
   ${opt('Destination', r.dest)}${opt('Tél. dest.', r.tel)}
-  ${colisDetail(r) ? colisDetail(r).map(l => `<div class="t-line"><span>${esc(l.nature || 'Colis')}</span><b>${l.nb}</b></div>`).join('') + `<div class="t-line t-colis"><span>Total colis</span><b>${colisDetail(r).reduce((s, l) => s + l.nb, 0)}</b></div>`
+  ${colisDetail(r) ? colisDetail(r).map(l => { const [a, b] = colisLigneTicket(l); return `<div class="t-line"><span>${esc(a)}</span><b>${esc(b)}</b></div>`; }).join('') + `<div class="t-line t-colis"><span>Total colis</span><b>${colisDetail(r).reduce((s, l) => s + l.nb, 0)}</b></div>`
     : `<div class="t-line t-colis"><span>Colis</span><b>${esc(r.colis || '—')}</b></div>`}
   ${s ? `<hr class="t-hr"><div class="t-line t-total"><span>Somme</span><b>${fmt(s)} F CFA</b></div>
   <div class="t-words">Arrêté à la somme de ${lettres(s)} francs CFA.</div>` : ''}
@@ -131,12 +138,19 @@ function ticketHTML(r) {
 function current() {
   const r = { num: $('f-num').value, date: $('f-date').value, nom: $('f-nom').value.trim(), dest: $('f-dest').value.trim(), tel: telFmt($('f-tel').value), colis: colisChiffres($('f-colis').value),
     somme: parseInt($('f-somme').value.replace(/\D/g, '')) || 0 };
-  if (COLIS_LIGNES) { const c = colisLire(); r.colis = c.colis; r.colisListe = c.liste; }
+  if (COLIS_LIGNES) { const c = colisLire(); r.colis = c.colis; r.colisListe = c.liste; if (c.somme) r.somme = c.somme; }
   return r;
 }
 function render() {
   const r = current(); $('ticket').innerHTML = ticketHTML(r);
-  if (COLIS_LIGNES) { const n = parseInt(r.colis) || 0; $('cl-total').textContent = n ? `Total : ${n} colis` : ''; }
+  if (COLIS_LIGNES) {
+    const n = parseInt(r.colis) || 0, c = colisLire();
+    $('cl-total').textContent = n ? `Total : ${n} colis` + (c.somme ? ` · ${fmt(c.somme)} F` : '') : '';
+    /* Sommes par ligne : la somme du reçu est leur total (non modifiable à la main tant qu'une ligne a une somme) */
+    const fs = $('f-somme'); fs.readOnly = !!c.somme;
+    if (c.somme) { fs.value = fmt(c.somme); fs.dataset.auto = '1'; }
+    else if (fs.dataset.auto) { fs.value = ''; delete fs.dataset.auto; }
+  }
   $('f-words').textContent = r.somme ? lettres(r.somme) + ' francs CFA' : '';
 }
 
@@ -165,7 +179,7 @@ function ticketText(r) {
   t += line('Nom', r.nom);
   t += optLine('Destination', r.dest);
   t += optLine('Tél. dest.', r.tel);
-  if (colisDetail(r)) { colisDetail(r).forEach(l => { t += line(String(l.nature || 'Colis').slice(0, 24), l.nb); }); t += line('TOTAL COLIS', colisDetail(r).reduce((s, l) => s + l.nb, 0)); }
+  if (colisDetail(r)) { colisDetail(r).forEach(l => { const [a, b] = colisLigneTicket(l); t += line(a, b); }); t += line('TOTAL COLIS', colisDetail(r).reduce((s, l) => s + l.nb, 0)); }
   else t += 'COLIS : ' + String(r.colis || '—').toUpperCase() + '\n';
   if (s) { t += L + '\n' + line('Somme', fmt(s) + ' F CFA') + '\nArrêté à la somme de ' + lettres(s) + ' francs CFA.\n'; }
   t += L + '\n';

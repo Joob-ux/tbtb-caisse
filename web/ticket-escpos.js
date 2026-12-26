@@ -127,9 +127,9 @@
       t.pair('Nom', r.nom);
       if (r.dest) t.pair('Destination', r.dest);
       if (r.tel) t.pair('Tél. dest.', r.tel);
-      const det = Array.isArray(r.colisListe) && r.colisListe.some(l => l.nature) ? r.colisListe : null;
+      const det = Array.isArray(r.colisListe) && r.colisListe.some(l => l.nature || l.somme) ? r.colisListe : null;
       if (det) {   // plusieurs lignes de colis : une ligne par nature, puis le total en gros
-        t.gap(4); det.forEach(l => t.pair(String(l.nature || 'Colis').slice(0, 18), String(l.nb)));
+        t.gap(4); det.forEach(l => l.somme ? t.pair(String(l.nature || 'Colis').slice(0, 14) + ' x' + l.nb, fmt(l.somme) + ' F') : t.pair(String(l.nature || 'Colis').slice(0, 18), String(l.nb)));
         t.gap(2); t.pair('Total colis', String(det.reduce((s, l) => s + l.nb, 0)), 15, 600, 700);
       } else { t.gap(4); t.pair('Colis', r.colis, 15, 600, 700); }   // colis plus gros, comme la somme
       if (s) {
