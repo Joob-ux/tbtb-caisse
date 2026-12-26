@@ -2,6 +2,13 @@
 const SOMME_FACULTATIVE = !!(window.CLIENT && window.CLIENT.sommeFacultative);
 /* colisLignes (réglage du client) : plusieurs lignes de colis (nature + nombre) avec un bouton « Ajouter un colis » */
 const COLIS_LIGNES = !!(window.CLIENT && window.CLIENT.colisLignes);
+/* destinationFixe (réglage du client) : une seule destination, choisie d'office et grisée */
+const DEST_FIXE = (window.CLIENT && window.CLIENT.destinationFixe) || '';
+function poserDestFixe() {
+  if (!DEST_FIXE) return;
+  const sel = document.getElementById('f-dest-sel'), f = document.getElementById('f-dest');
+  sel.value = DEST_FIXE; f.value = DEST_FIXE; f.hidden = true; sel.disabled = true;
+}
 if (SOMME_FACULTATIVE) { const q = document.querySelector('label.amount .req'); if (q) q.remove(); }
 /* Caisse — logique de l'application
    Mode téléphone : le reçu est généré en PDF (partage / téléchargement).
@@ -33,6 +40,7 @@ const telFmt = s => { const d = telDigits(s);
   $('c-logo').alt = 'Logo ' + E.nom;
   const sel = $('f-dest-sel'), autre = sel.querySelector('option[value="*"]');
   (CLIENT.destinations || []).forEach(v => { const o = document.createElement('option'); o.textContent = v; sel.insertBefore(o, autre); });
+  poserDestFixe();
   if (!CLIENT.suiviUrl) $('sync').hidden = true;
   if (CLIENT.couleur) {
     document.querySelector('meta[name="theme-color"]').content = CLIENT.couleur;
@@ -55,7 +63,7 @@ const colisChiffres = s => String(s || '').replace(/\D/g, '').slice(0, 6);
 /* Lignes de colis (clients avec colisLignes) : le reçu garde colis = total en texte (« 5 (2 Valise, 3 Carton) »),
    lu tel quel par l'historique, les totaux et le suivi, et colisListe = [{ nb, nature }] pour le ticket. */
 function colisLigneHTML(l) {
-  return `<div class="cl-ligne"><input class="cl-nature" type="text" autocomplete="off" maxlength="24" placeholder="Nature (ex. Valise)" value="${esc((l && l.nature) || '')}">`
+  return `<div class="cl-ligne"><input class="cl-nature" type="text" autocomplete="off" maxlength="24" placeholder="Nature" value="${esc((l && l.nature) || '')}">`
     + `<input class="cl-nb" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Nb" value="${esc((l && l.nb) || '')}">`
     + `<input class="cl-prix" type="text" inputmode="numeric" autocomplete="off" placeholder="Somme F" value="${l && l.somme ? fmt(l.somme) : ''}">`
     + `<button type="button" class="mini cl-suppr" aria-label="Retirer ce colis">✕</button></div>`;
@@ -244,7 +252,7 @@ $('btn-share').onclick = async () => {
 /* Formulaire */
 function resetForm() {
   $('f-num').value = nextNum(); $('f-date').value = toLocalInput(new Date());
-  $('f-nom').value = ''; $('f-dest').value = ''; $('f-dest-sel').value = ''; $('f-dest').hidden = true; $('f-tel').value = ''; $('f-colis').value = ''; $('f-somme').value = ''; colisPoser();
+  $('f-nom').value = ''; $('f-dest').value = ''; $('f-dest-sel').value = ''; $('f-dest').hidden = true; $('f-tel').value = ''; $('f-colis').value = ''; $('f-somme').value = ''; colisPoser(); poserDestFixe();
   $('msg').hidden = true; $('done').hidden = true; finEdition(); dernierValide = null; $('btn-edit').hidden = true; render(); $('f-nom').focus();
 }
 /* Modification d'un reçu déjà enregistré (erreur de saisie) : même numéro, même place dans l'historique */

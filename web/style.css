@@ -135,3 +135,6 @@ a.btn{text-decoration:none;text-align:center}
 .cl-pied{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cl-pied .mini{padding:8px 12px;font-size:13px}
 #cl-total{font-weight:600;color:var(--brand)}
+
+/* Destination fixe (destinationFixe) : liste grisée */
+select:disabled{opacity:.55;cursor:not-allowed}

@@ -1,6 +1,6 @@
 /* Réglages du client S.T — fabriqué par nouveau-client/creer-client.py à partir de la fiche.
    Modifié à la main après le script : téléphones Sénégal / Mali sur deux lignes (champs adresse et tel),
-   colis sur plusieurs lignes (colisLignes), numéros des destinataires au Mali (telMali). */
+   colis sur plusieurs lignes (colisLignes), numéros maliens et sénégalais (telMali), destination fixe Bamako, somme obligatoire. */
 (typeof window !== 'undefined' ? window : globalThis).CLIENT = {
   entreprise: {
     sigle: "S.T",
@@ -15,7 +15,7 @@
   },
   prefixe: "SOL",
   destinations: ["Bamako"],
-  sommeFacultative: true,
+  destinationFixe: "Bamako",
   colisLignes: true,
   telMali: true,
   suiviUrl: "https://soleil-suivi-g2vd.onrender.com",
