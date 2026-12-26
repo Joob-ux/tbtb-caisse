@@ -14,6 +14,6 @@
   },
   prefixe: "NNT",
   destinations: ["Tamba", "Kothary", "Balla", "Goudiry", "Kidira"],
-  suiviUrl: "https://nienio-suivi-g2vd.onrender.com",
+  suiviUrl: "https://gestpro-h8kg.onrender.com/suivi/nienio",
   couleur: "#c8102e"
 };
